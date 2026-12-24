@@ -978,6 +978,82 @@
         </div>
     </div>
 
+    <!-- ================= MODAL: CETAK STRUK / NOTA ================= -->
+    <div id="modal-nota" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+        <div class="glass-strong w-full max-w-sm rounded-3xl p-6 border border-white/20 shadow-2xl">
+            <div class="flex items-center justify-between mb-4 no-print">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i data-lucide="printer" class="w-5 h-5 text-emerald-400"></i>
+                    Pratinjau Struk
+                </h3>
+                <button onclick="closeModal('modal-nota')" class="p-1.5 rounded-xl hover:bg-white/10 text-slate-300">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div id="receipt-print-area" class="bg-white text-slate-900 rounded-2xl p-5 font-mono text-xs space-y-3 shadow-inner">
+                <div class="text-center border-b border-dashed border-slate-400 pb-3">
+                    <h4 class="text-sm font-extrabold uppercase tracking-wide text-slate-900">RPA MANUNGGAL BROILER</h4>
+                    <p class="text-[10px] text-slate-600 mt-0.5 leading-snug">Jl. Pasar Gorong RT 002 / RW 002 - Seprih, Desa Juragan Kec. Kandeman, Kab. Batang</p>
+                </div>
+
+                <div class="space-y-1 border-b border-dashed border-slate-400 pb-3">
+                    <div class="flex justify-between">
+                        <span class="text-slate-600">No. Nota</span>
+                        <span id="nota-id" class="font-bold">-</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-600">Tanggal</span>
+                        <span id="nota-tanggal">-</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-600">Pelanggan</span>
+                        <span id="nota-nama" class="font-bold">-</span>
+                    </div>
+                </div>
+
+                <div class="space-y-1.5 border-b border-dashed border-slate-400 pb-3">
+                    <div class="flex justify-between">
+                        <span>Ayam Broiler</span>
+                        <span id="nota-detail-berat">-</span>
+                    </div>
+                    <div class="flex justify-between text-sm font-extrabold pt-1">
+                        <span>TOTAL</span>
+                        <span id="nota-total">Rp 0</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-600">Dibayar</span>
+                        <span id="nota-dibayar">Rp 0</span>
+                    </div>
+                    <div class="flex justify-between font-bold">
+                        <span>Sisa Tagihan</span>
+                        <span id="nota-sisa">Rp 0</span>
+                    </div>
+                    <div class="flex justify-between pt-1">
+                        <span class="text-slate-600">Status</span>
+                        <span id="nota-status" class="font-extrabold uppercase">-</span>
+                    </div>
+                </div>
+
+                <div id="nota-catatan-wrap" class="hidden border-b border-dashed border-slate-400 pb-2 text-[10px] text-slate-700">
+                    <span class="font-bold">Catatan:</span> <span id="nota-catatan"></span>
+                </div>
+
+                <p class="text-center text-[10px] text-slate-500 pt-1">Terima kasih atas kepercayaan Anda!</p>
+            </div>
+
+            <div class="flex gap-3 mt-4 no-print">
+                <button type="button" onclick="closeModal('modal-nota')" class="flex-1 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-medium text-sm transition">
+                    Tutup
+                </button>
+                <button type="button" onclick="printReceipt()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-semibold text-sm shadow-lg transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="printer" class="w-4 h-4"></i>
+                    Cetak Struk
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- JavaScript Application Logic -->
     <script>
         const STORAGE_KEY = 'manunggal_broiler_data_v1';
@@ -1487,6 +1563,9 @@
                     </td>
                     <td class="py-3 pl-3 text-right whitespace-nowrap">
                         <div class="inline-flex items-center gap-1.5">
+                            <button onclick="openNotaModal('${t.id}')" title="Cetak Struk / Nota" class="p-1.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-400/25 transition">
+                                <i data-lucide="printer" class="w-4 h-4"></i>
+                            </button>
                             <button onclick="openBayarModal('${t.id}')" title="Bayar / Riwayat Bayar" class="p-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/25 transition">
                                 <i data-lucide="wallet" class="w-4 h-4"></i>
                             </button>
@@ -2093,9 +2172,25 @@
             document.getElementById('nota-sisa').textContent = formatRp(sisa);
             document.getElementById('nota-status').textContent = tx.status;
 
+            const catatanWrap = document.getElementById('nota-catatan-wrap');
+            const catatanEl = document.getElementById('nota-catatan');
+            if (tx.catatan && catatanWrap && catatanEl) {
+                catatanEl.textContent = tx.catatan;
+                catatanWrap.classList.remove('hidden');
+            } else if (catatanWrap) {
+                catatanWrap.classList.add('hidden');
+            }
+
             const modal = document.getElementById('modal-nota');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function printReceipt() {
+            document.body.classList.add('printing-receipt');
+            window.print();
+            setTimeout(() => document.body.classList.remove('printing-receipt'), 500);
         }
 
         // Initialization
